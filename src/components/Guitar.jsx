@@ -1,6 +1,5 @@
-export default function Guitar({ guitar }) {
+export default function Guitar({ guitar, addGuitar }) {
 
-    console.log(guitar.nombre)
 
     return(
         <>
@@ -16,6 +15,7 @@ export default function Guitar({ guitar }) {
                     <p className="fw-black text-primary fs-3">${ guitar.precio }</p>
                     <button 
                         type="button"
+                        onClick={ () => addGuitar(guitar) }
                         className="btn btn-dark w-100"
                     >Agregar al Carrito</button>
                 </div>
