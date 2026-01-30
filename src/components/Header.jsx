@@ -1,6 +1,11 @@
-export default function Header({ cart }) {
+import { useMemo } from 'react';
 
-    console.log(cart)
+export default function Header({ guitar, cart, addOne, addGuitar, removeGuitar, clearCart, subsOne, }) {
+    
+    const total = useMemo(() => {
+        return cart.reduce((t, g) => t + g.cantidad * g.precio, 0)
+    }, [cart])
+    
     return (
         <>
         <header className="py-5 header">
@@ -17,8 +22,12 @@ export default function Header({ cart }) {
                         >
                             <img className="img-fluid" src="./img/carrito.png" alt="imagen carrito" />
 
-                            <div id="carrito" className="bg-white p-3">
-                                <p className="text-center">El carrito esta vacio</p>
+                                <div id="carrito" className="bg-white p-3">
+                                    {
+                                        cart.length === 0?(
+                                            <p className="text-center">El carrito esta vacio</p>
+                                        ):(
+                                    <>
                                 <table className="w-100 table">
                                     <thead>
                                         <tr>
@@ -30,43 +39,53 @@ export default function Header({ cart }) {
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        <tr>
-                                            <td>
-                                                <img className="img-fluid" src="/img/guitarra_02.jpg" alt="imagen guitarra"/>
-                                            </td>
-                                            <td>SRV</td>
-                                            <td className="fw-bold">
-                                                    $299
-                                            </td>
-                                            <td className="flex align-items-start gap-4">
-                                                <button
-                                                    type="button"
-                                                    className="btn btn-dark"
-                                                >
-                                                    -
-                                                </button>
-                                                    1
-                                                <button
-                                                    type="button"
-                                                    className="btn btn-dark"
-                                                >
-                                                    +
-                                                </button>
-                                            </td>
-                                            <td>
-                                                <button
-                                                    className="btn btn-danger"
-                                                    type="button"
-                                                >
-                                                    X
-                                                </button>
-                                            </td>
-                                        </tr>
+                                        {
+                                            cart.map(guitar => (
+                                                <tr key={ guitar.id }>
+                                                    <td>
+                                                        <img className="img-fluid" src={ `/img/${ guitar.imagen }.jpg` } alt={ `imagen ${ guitar.nombre }` }/>
+                                                    </td>
+                                                    <td>{ guitar.nombre }</td>
+                                                    <td className="fw-bold">
+                                                            ${ guitar.precio }
+                                                    </td>
+                                                    <td className="flex align-items-start gap-4">
+                                                        <button
+                                                            onClick={() => subsOne(guitar.id)}
+                                                            type="button"
+                                                            className="btn btn-dark"
+                                                        >
+                                                            -
+                                                        </button>
+                                                            { guitar.cantidad }
+                                                        <button
+                                                            onClick={() => addOne(guitar.id)}
+                                                            type="button"
+                                                            className="btn btn-dark"
+                                                        >
+                                                            +
+                                                        </button>
+                                                    </td>
+                                                    <td>
+                                                        <button
+                                                            onClick={() => removeGuitar(guitar.id)}
+                                                            className="btn btn-danger"
+                                                            type="button"
+                                                        >
+                                                            X
+                                                        </button>
+                                                    </td>
+                                                </tr>
+                                            ))
+                                        }
                                     </tbody>
                                 </table>
 
-                                <p className="text-end">Total pagar: <span className="fw-bold">$899</span></p>
-                                <button className="btn btn-dark w-100 mt-3 p-2">Vaciar Carrito</button>
+                                <p className="text-end">Total pagar: <span className="fw-bold">${ total }</span></p>
+                                <button onClick={ clearCart }className="btn btn-dark w-100 mt-3 p-2">Vaciar Carrito</button>
+                                    </>
+                                        )
+                                }
                             </div>
                         </div>
                     </nav>
@@ -74,10 +93,11 @@ export default function Header({ cart }) {
 
                 <div className="row mt-5">
                     <div className="col-md-6 text-center text-md-start pt-5">
-                        <h1 className="display-2 fw-bold">Modelo VAI</h1>
-                        <p className="mt-5 fs-5 text-white">Lorem ipsum dolor sit amet consectetur adipisicing elit. Temporibus, possimus quibusdam dolor nemo velit quo, fuga omnis, iure molestias optio tempore sint at ipsa dolorum odio exercitationem eos inventore odit.</p>
-                        <p className="text-primary fs-1 fw-black">$399</p>
+                        <h1 className="display-2 fw-bold">Modelo { guitar?.nombre }</h1>
+                        <p className="mt-5 fs-5 text-white">{ guitar?.descripcion }</p>
+                        <p className="text-primary fs-1 fw-black">${ guitar?.precio }</p>
                         <button 
+                            onClick={ () => addGuitar(guitar) }
                             type="button"
                             className="btn fs-4 bg-primary text-white py-2 px-5"
                         >Agregar al Carrito</button>
